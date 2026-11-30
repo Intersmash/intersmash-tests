@@ -33,6 +33,9 @@ public interface WildflyApplicationConfiguration {
 	String WILDFLY_EE_CHANNEL_GROUPID = "wildfly.ee-channel.groupId";
 	String WILDFLY_EE_CHANNEL_ARTIFACTID = "wildfly.ee-channel.artifactId";
 	String WILDFLY_EE_CHANNEL_VERSION = "wildfly.ee-channel.version";
+	String WILDFLY_XP_CHANNEL_GROUPID = "wildfly.xp-channel.groupId";
+	String WILDFLY_XP_CHANNEL_ARTIFACTID = "wildfly.xp-channel.artifactId";
+	String WILDFLY_XP_CHANNEL_VERSION = "wildfly.xp-channel.version";
 	String WILDFLY_BOMS_EE_GROUPID = "bom.wildfly-ee.groupId";
 	String WILDFLY_BOMS_EE_ARTIFACTID = "bom.wildfly-ee.artifactId";
 	String WILDFLY_BOMS_EE_SERVER_VERSION = "bom.wildfly-ee.version";
@@ -87,6 +90,18 @@ public interface WildflyApplicationConfiguration {
 
 	default String eeChannelVersion() {
 		return System.getProperty(WILDFLY_EE_CHANNEL_VERSION);
+	}
+
+	default String xpChannelGroupId() {
+		return System.getProperty(WILDFLY_XP_CHANNEL_GROUPID);
+	}
+
+	default String xpChannelArtifactId() {
+		return System.getProperty(WILDFLY_XP_CHANNEL_ARTIFACTID);
+	}
+
+	default String xpChannelVersion() {
+		return System.getProperty(WILDFLY_XP_CHANNEL_VERSION);
 	}
 
 	default String bomsEeGroupId() {
@@ -234,6 +249,39 @@ public interface WildflyApplicationConfiguration {
 	}
 
 	/**
+	 * This must match the property name in the pom.xml file used to set the JBoss
+	 * EAP XP channel GroupId.
+	 *
+	 * @return property name in the pom.xml file used to set the JBoss EAP XP
+	 *         channel artifact groupId
+	 */
+	default String xpChannelGroupIdPropertyName() {
+		return WILDFLY_XP_CHANNEL_GROUPID;
+	}
+
+	/**
+	 * This must match the property name in the pom.xml file used to set the JBoss
+	 * EAP XP channel ArtifactId.
+	 *
+	 * @return property name in the pom.xml file used to set the JBoss EAP XP
+	 *         channel artifact artifactId
+	 */
+	default String xpChannelArtifactIdPropertyName() {
+		return WILDFLY_XP_CHANNEL_ARTIFACTID;
+	}
+
+	/**
+	 * This must match the property name in the pom.xml file used to set the JBoss
+	 * EAP XP channel Version.
+	 *
+	 * @return property name in the pom.xml file used to set the JBoss EAP XP
+	 *         channel artifact version
+	 */
+	default String xpChannelVersionPropertyName() {
+		return WILDFLY_XP_CHANNEL_VERSION;
+	}
+
+	/**
 	 * This must match the property name in the pom.xml file used to set the channel
 	 * GAV.
 	 *
@@ -332,6 +380,15 @@ public interface WildflyApplicationConfiguration {
 				+ ((StringUtils.isBlank(this.eeChannelVersion())
 						? ""
 						: (" -D" + this.eeChannelVersionPropertyName() + "=" + this.eeChannelVersion())))
+				+ ((StringUtils.isBlank(this.xpChannelGroupId())
+						? ""
+						: (" -D" + this.xpChannelGroupIdPropertyName() + "=" + this.xpChannelGroupId())))
+				+ ((StringUtils.isBlank(this.xpChannelArtifactId())
+						? ""
+						: (" -D" + this.xpChannelArtifactIdPropertyName() + "=" + this.xpChannelArtifactId())))
+				+ ((StringUtils.isBlank(this.xpChannelVersion())
+						? ""
+						: (" -D" + this.xpChannelVersionPropertyName() + "=" + this.xpChannelVersion())))
 				+ ((StringUtils.isBlank(this.wildflyMavenPluginGroupId())
 						? ""
 						: (" -D" + this.wildflyMavenPluginGroupIdPropertyName() + "="

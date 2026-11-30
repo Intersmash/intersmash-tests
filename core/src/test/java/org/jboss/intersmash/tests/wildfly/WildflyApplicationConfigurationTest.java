@@ -53,6 +53,9 @@ public class WildflyApplicationConfigurationTest {
 		systemProperties.set("wildfly.ee-channel.groupId", "wildfly.ee-channel.groupId.NONE_FOR_WILDFLY");
 		systemProperties.set("wildfly.ee-channel.artifactId", "wildfly.ee-channel.artifactId.NONE_FOR_WILDFLY");
 		systemProperties.set("wildfly.ee-channel.version", "wildfly.ee-channel.version.NONE_FOR_WILDFLY");
+		systemProperties.set("wildfly.xp-channel.groupId", "org.jboss.eap.channels");
+		systemProperties.set("wildfly.xp-channel.artifactId", "eap-xp-7.0");
+		systemProperties.set("wildfly.xp-channel.version", "1.0.0.Beta-redhat-00008");
 
 		// Act
 		WildflyApplicationConfiguration app = new WildflyApplicationConfiguration() {
@@ -74,6 +77,9 @@ public class WildflyApplicationConfigurationTest {
 		Assertions.assertEquals(System.getProperty("wildfly.ee-channel.groupId"), app.eeChannelGroupId());
 		Assertions.assertEquals(System.getProperty("wildfly.ee-channel.artifactId"), app.eeChannelArtifactId());
 		Assertions.assertEquals(System.getProperty("wildfly.ee-channel.version"), app.eeChannelVersion());
+		Assertions.assertEquals(System.getProperty("wildfly.xp-channel.groupId"), app.xpChannelGroupId());
+		Assertions.assertEquals(System.getProperty("wildfly.xp-channel.artifactId"), app.xpChannelArtifactId());
+		Assertions.assertEquals(System.getProperty("wildfly.xp-channel.version"), app.xpChannelVersion());
 		Assertions.assertEquals(System.getProperty("bom.wildfly-ee.version"), app.bomsEeServerVersion());
 	}
 
@@ -101,6 +107,9 @@ public class WildflyApplicationConfigurationTest {
 		systemProperties.set("wildfly.ee-channel.groupId", "wildfly.ee-channel.groupId.NONE_FOR_WILDFLY");
 		systemProperties.set("wildfly.ee-channel.artifactId", "wildfly.ee-channel.artifactId.NONE_FOR_WILDFLY");
 		systemProperties.set("wildfly.ee-channel.version", "wildfly.ee-channel.version.NONE_FOR_WILDFLY");
+		systemProperties.set("wildfly.xp-channel.groupId", "org.jboss.eap.channels");
+		systemProperties.set("wildfly.xp-channel.artifactId", "eap-xp-7.0");
+		systemProperties.set("wildfly.xp-channel.version", "1.0.0.Beta-redhat-00008");
 		systemProperties.set("bom.wildfly-ee.groupId", "org.jboss.bom");
 		systemProperties.set("bom.wildfly-ee.artifactId", "jboss-eap-ee");
 		systemProperties.set("bom.wildfly-ee.version", "30.0.0.Final");
@@ -141,6 +150,12 @@ public class WildflyApplicationConfigurationTest {
 				mavenArgs.contains(String.format(" -Dwildfly.ee-channel.artifactId=%s", app.eeChannelArtifactId())));
 		Assertions.assertTrue(
 				mavenArgs.contains(String.format(" -Dwildfly.ee-channel.version=%s", app.eeChannelVersion())));
+		Assertions.assertTrue(
+				mavenArgs.contains(String.format(" -Dwildfly.xp-channel.groupId=%s", app.xpChannelGroupId())));
+		Assertions.assertTrue(
+				mavenArgs.contains(String.format(" -Dwildfly.xp-channel.artifactId=%s", app.xpChannelArtifactId())));
+		Assertions.assertTrue(
+				mavenArgs.contains(String.format(" -Dwildfly.xp-channel.version=%s", app.xpChannelVersion())));
 		Assertions.assertTrue(
 				mavenArgs.contains(String.format(" -Dbom.wildfly-ee.groupId=%s", app.bomsEeGroupId())));
 		Assertions.assertTrue(
