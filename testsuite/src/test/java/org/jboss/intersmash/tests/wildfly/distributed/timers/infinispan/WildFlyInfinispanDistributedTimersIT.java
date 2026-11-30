@@ -286,7 +286,7 @@ public class WildFlyInfinispanDistributedTimersIT {
 	 * <br>
 	 * The test should pass independently of the node that will receive the HTTP request, thus demonstrating
 	 * that the timer service semantics do not change depending on the execution environment, i.e.
-	 * the {@code javax.ejb.TimerService::getTimers()} method will take all the cluster instances into account, and
+	 * the {@code jakarta.ejb.TimerService::getTimers()} method will take all the cluster instances into account, and
 	 * timers owned by all nodes will be returned.
 	 * <br>
 	 * The gist of the test is no timer expirations is recorded in the monitored time period.
