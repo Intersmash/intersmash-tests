@@ -51,6 +51,7 @@ public interface WildflyApplicationConfiguration {
 	String WILDFLY_KEYCLOAK_SAML_ADAPTER_FEATURE_PACK_VERSION = "keycloak-saml-adapter-galleon-pack.version";
 	String MAVEN_RESOLVER_TRANSPORT = "maven.resolver.transport";
 	String MAVEN_WAGON_HTTP_SSL_INSECURE = "maven.wagon.http.ssl.insecure";
+	String MAVEN_INTERSMASH_APPLICATIONS_ADDITIONAL_PROFILES = "maven.intersmash-applications.additional.profiles";
 
 	default String wildflyMavenPluginGroupId() {
 		return System.getProperty(WILDFLY_MAVEN_PLUGIN_GROUPID);
@@ -439,6 +440,15 @@ public interface WildflyApplicationConfiguration {
 		result = result.concat(StringUtils.isBlank(mavenWagonHttpSslInsecure)
 				? ""
 				: String.format(" -D%s=%s", MAVEN_WAGON_HTTP_SSL_INSECURE, mavenWagonHttpSslInsecure));
+		// additional maven profiles, as a comma separated list of profile names
+		final String additionalProfiles = System.getProperty(MAVEN_INTERSMASH_APPLICATIONS_ADDITIONAL_PROFILES);
+		if (StringUtils.isNotBlank(additionalProfiles)) {
+			for (String profile : additionalProfiles.split(",")) {
+				if (StringUtils.isNotBlank(profile)) {
+					result = result.concat(" -P" + profile.trim());
+				}
+			}
+		}
 		return result;
 	}
 
