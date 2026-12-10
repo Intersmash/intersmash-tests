@@ -38,6 +38,7 @@ import org.jboss.intersmash.tests.wildfly.message.broker.activemq.artemis.ssl.ut
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junitpioneer.jupiter.ExpectedToFail;
 
 /**
  * Integration test for WildFly/EAP application communicating with an external ActiveMQ Artemis broker over SSL.
@@ -112,6 +113,7 @@ public class WildflyActiveMQArtemisSslIT {
 	 * Verify that response reply message can be consumed from outQueue.
 	 */
 	@Test
+	@ExpectedToFail("https://redhat.atlassian.net/browse/WFLY-22596")
 	public void testQueueMdb() {
 		// produce message - a name of queue would be 'null' in case that WildFly/EAP fails to create a connection
 		get(wildFlyRouteUrl + "/jms-test?request=" + JmsTestRequestType.REQUEST_SEND_REQUEST_MESSAGE_FOR_MDB.value())
@@ -136,6 +138,7 @@ public class WildflyActiveMQArtemisSslIT {
 	 * Verify all messages can be consumed, note that we might not get all messages as recovery of XA transactions.
 	 */
 	@Test
+	@ExpectedToFail("https://redhat.atlassian.net/browse/WFLY-22596")
 	public void testKillEapXaRecoveryMdb() {
 		wildflyOpenShiftProvisioner.scale(1, true);
 

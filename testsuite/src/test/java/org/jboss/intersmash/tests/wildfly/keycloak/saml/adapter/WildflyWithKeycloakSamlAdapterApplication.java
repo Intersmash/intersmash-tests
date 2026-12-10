@@ -154,6 +154,15 @@ public class WildflyWithKeycloakSamlAdapterApplication
 				.build();
 
 		environmentVariables.add(
+				new EnvVarBuilder().withName("MAVEN_CLEAR_REPO")
+						.withValue("true")
+						.build());
+		environmentVariables.add(
+				new EnvVarBuilder().withName("S2I_ENABLE_INCREMENTAL_BUILDS")
+						.withValue("false")
+						.build());
+
+		environmentVariables.add(
 				new EnvVarBuilder().withName("MAVEN_S2I_ARTIFACT_DIRS")
 						.withValue(applicationDir + "/target")
 						.build());

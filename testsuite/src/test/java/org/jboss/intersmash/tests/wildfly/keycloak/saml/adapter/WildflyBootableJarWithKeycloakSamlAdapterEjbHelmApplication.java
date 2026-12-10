@@ -144,6 +144,9 @@ public class WildflyBootableJarWithKeycloakSamlAdapterEjbHelmApplication
 						IntersmashConfig.mavenProxyUsername(),
 						IntersmashConfig.mavenProxyPassword()));
 
+		buildEnvironmentVariables.put("MAVEN_CLEAR_REPO", "true");
+		buildEnvironmentVariables.put("S2I_ENABLE_INCREMENTAL_BUILDS", "false");
+
 		buildEnvironmentVariables.put("SCRIPT_DEBUG",
 				IntersmashConfig.scriptDebug() != null ? IntersmashConfig.scriptDebug() : "false");
 		buildEnvironmentVariables.put("LOGGING_SCRIPT_DEBUG",
