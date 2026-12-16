@@ -15,6 +15,7 @@
 */
 package org.jboss.intersmash.tests.wildfly;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 
@@ -24,7 +25,7 @@ import org.apache.commons.lang3.StringUtils;
  */
 public interface WildflyApplicationConfiguration {
 
-	String MAVEN_PROXY_REPOSITORY_ID = "eap-qe-maven-proxy-repository";
+	String MAVEN_PROXY_DEFAULT_ID = "eap-qe-maven-proxy-repository";
 
 	String WILDFLY_EE_FEATURE_PACK_LOCATION = "wildfly.ee-feature-pack.location";
 	String WILDFLY_FEATURE_PACK_LOCATION = "wildfly.feature-pack.location";
@@ -52,6 +53,7 @@ public interface WildflyApplicationConfiguration {
 	String MAVEN_RESOLVER_TRANSPORT = "maven.resolver.transport";
 	String MAVEN_WAGON_HTTP_SSL_INSECURE = "maven.wagon.http.ssl.insecure";
 	String MAVEN_INTERSMASH_APPLICATIONS_ADDITIONAL_PROFILES = "maven.intersmash-applications.additional.profiles";
+	String MAVEN_AETHER_CONNECTOR_HTTPS_SECURITY_MODE = "maven.aether.connector.https.securityMode";
 
 	default String wildflyMavenPluginGroupId() {
 		return System.getProperty(WILDFLY_MAVEN_PLUGIN_GROUPID);
@@ -325,21 +327,38 @@ public interface WildflyApplicationConfiguration {
 		return WILDFLY_MAVEN_PLUGIN_VERSION;
 	}
 
-	default String configureMavenProxy(Map<String, String> environmentVariables,
-			String mavenProxyUrl, String mavenProxyUsername, String mavenProxyPassword) {
-		String additionalArgs = "";
-		if (!StringUtils.isBlank(mavenProxyUrl)) {
-			environmentVariables.put("MAVEN_MIRROR_URL", mavenProxyUrl);
-			environmentVariables.put("MAVEN_MIRROR_ID", MAVEN_PROXY_REPOSITORY_ID);
-			additionalArgs = " -Dinsecure.repositories=WARN";
-			if (!StringUtils.isBlank(mavenProxyUsername) && !StringUtils.isBlank(mavenProxyPassword)) {
-				environmentVariables.put("MAVEN_REPO_URL", mavenProxyUrl);
-				environmentVariables.put("MAVEN_REPO_ID", MAVEN_PROXY_REPOSITORY_ID);
-				environmentVariables.put("MAVEN_REPO_USERNAME", mavenProxyUsername);
-				environmentVariables.put("MAVEN_REPO_PASSWORD", mavenProxyPassword);
-			}
+	/**
+	 * Configures env variables that trigger maven mirror and maven repo configuration during s2i; if just mirror url and
+	 * repo credentials are configured, it adds a mirror with given credentials configured through a maven repo with the same ULR;
+	 * @param mavenMirrorUrl maven mirror URL
+	 * @param mavenMirrorId maven mirror ID
+	 * @param mavenRepoUrl maven repo URL
+	 * @param mavenRepoId maven repo ID
+	 * @param mavenRepoUsername maven repo username
+	 * @param mavenRepoPassword maven repo password
+	 * @return
+	 */
+	default Map<String, String> configureMavenProxy(
+			String mavenMirrorUrl,
+			String mavenMirrorId,
+			String mavenRepoUrl,
+			String mavenRepoId,
+			String mavenRepoUsername,
+			String mavenRepoPassword) {
+		Map<String, String> environmentVariables = new LinkedHashMap<>();
+		if (!StringUtils.isBlank(mavenMirrorUrl)) {
+			environmentVariables.put("MAVEN_MIRROR_URL", mavenMirrorUrl);
+			environmentVariables.put("MAVEN_MIRROR_ID",
+					!StringUtils.isBlank(mavenMirrorId) ? mavenMirrorId : MAVEN_PROXY_DEFAULT_ID);
 		}
-		return additionalArgs;
+		if ((!StringUtils.isBlank(mavenRepoUrl) || !StringUtils.isBlank(mavenMirrorUrl))
+				&& !StringUtils.isBlank(mavenRepoUsername) && !StringUtils.isBlank(mavenRepoPassword)) {
+			environmentVariables.put("MAVEN_REPO_URL", !StringUtils.isBlank(mavenRepoUrl) ? mavenRepoUrl : mavenMirrorUrl);
+			environmentVariables.put("MAVEN_REPO_ID", mavenRepoId != null ? mavenRepoId : MAVEN_PROXY_DEFAULT_ID);
+			environmentVariables.put("MAVEN_REPO_USERNAME", mavenRepoUsername);
+			environmentVariables.put("MAVEN_REPO_PASSWORD", mavenRepoPassword);
+		}
+		return environmentVariables;
 	}
 
 	/**
@@ -448,6 +467,14 @@ public interface WildflyApplicationConfiguration {
 					result = result.concat(" -P" + profile.trim());
 				}
 			}
+		}
+		// prevents the s2i maven build from failing with certificate_unknown in case a custom maven proxy is configured
+		final String aetherConnectorHttpsSecurityMode = System
+				.getProperty(MAVEN_AETHER_CONNECTOR_HTTPS_SECURITY_MODE);
+		if (StringUtils.isNotBlank(aetherConnectorHttpsSecurityMode)) {
+			result = result
+					.concat(" -Daether.connector.https.securityMode=")
+					.concat(aetherConnectorHttpsSecurityMode);
 		}
 		return result;
 	}

@@ -15,7 +15,6 @@
 */
 package org.jboss.intersmash.tests.wildfly;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -182,9 +181,7 @@ public class WildflyApplicationConfigurationTest {
 	void configureMavenProxyWithNullUrl() {
 		WildflyApplicationConfiguration app = new WildflyApplicationConfiguration() {
 		};
-		Map<String, String> envVars = new LinkedHashMap<>();
-		String result = app.configureMavenProxy(envVars, null, null, null);
-		Assertions.assertEquals("", result);
+		Map<String, String> envVars = app.configureMavenProxy(null, null, null, null, null, null);
 		Assertions.assertTrue(envVars.isEmpty());
 	}
 
@@ -192,9 +189,7 @@ public class WildflyApplicationConfigurationTest {
 	void configureMavenProxyWithUrlOnly() {
 		WildflyApplicationConfiguration app = new WildflyApplicationConfiguration() {
 		};
-		Map<String, String> envVars = new LinkedHashMap<>();
-		String result = app.configureMavenProxy(envVars, "https://proxy.example.com", null, null);
-		Assertions.assertEquals(" -Dinsecure.repositories=WARN", result);
+		Map<String, String> envVars = app.configureMavenProxy("https://proxy.example.com", null, null, null, null, null);
 		Assertions.assertEquals(2, envVars.size());
 		Assertions.assertEquals("https://proxy.example.com", envVars.get("MAVEN_MIRROR_URL"));
 		Assertions.assertEquals("eap-qe-maven-proxy-repository", envVars.get("MAVEN_MIRROR_ID"));
@@ -204,9 +199,8 @@ public class WildflyApplicationConfigurationTest {
 	void configureMavenProxyWithUrlAndCredentials() {
 		WildflyApplicationConfiguration app = new WildflyApplicationConfiguration() {
 		};
-		Map<String, String> envVars = new LinkedHashMap<>();
-		String result = app.configureMavenProxy(envVars, "https://proxy.example.com", "user", "pass");
-		Assertions.assertEquals(" -Dinsecure.repositories=WARN", result);
+		Map<String, String> envVars = app.configureMavenProxy("https://proxy.example.com", null, null, null, "user",
+				"pass");
 		Assertions.assertEquals(6, envVars.size());
 		Assertions.assertEquals("https://proxy.example.com", envVars.get("MAVEN_MIRROR_URL"));
 		Assertions.assertEquals("eap-qe-maven-proxy-repository", envVars.get("MAVEN_MIRROR_ID"));

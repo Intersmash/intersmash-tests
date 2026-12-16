@@ -133,12 +133,13 @@ public class WildflyBootableJarGloballySecuredKafkaHelmApplication
 		//  BUILD
 		// =======================================
 
-		Map<String, String> buildEnvironmentVariables = new HashMap<>();
-		mavenAdditionalArgs = mavenAdditionalArgs.concat(
-				configureMavenProxy(buildEnvironmentVariables,
-						IntersmashConfig.mavenProxyUrl(),
-						IntersmashConfig.mavenProxyUsername(),
-						IntersmashConfig.mavenProxyPassword()));
+		Map<String, String> buildEnvironmentVariables = configureMavenProxy(
+				IntersmashConfig.mavenMirrorUrl(),
+				IntersmashConfig.mavenMirrorId(),
+				IntersmashConfig.mavenRepoUrl(),
+				IntersmashConfig.mavenRepoId(),
+				IntersmashConfig.mavenRepoUsername(),
+				IntersmashConfig.mavenRepoPassword());
 
 		buildEnvironmentVariables.put("SCRIPT_DEBUG",
 				IntersmashConfig.scriptDebug() != null ? IntersmashConfig.scriptDebug() : "false");

@@ -20,7 +20,6 @@ import io.fabric8.kubernetes.api.model.EnvVar;
 import io.fabric8.kubernetes.api.model.EnvVarBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.jboss.intersmash.IntersmashConfig;
@@ -77,12 +76,13 @@ public class WildflyOffloadingSessionsToInfinispanApplication
 						.build());
 		String mavenAdditionalArgs = generateAdditionalMavenArgs()
 				.concat(" -pl " + applicationDir + " -am");
-		Map<String, String> proxyEnvVars = new LinkedHashMap<>();
-		mavenAdditionalArgs = mavenAdditionalArgs.concat(
-				configureMavenProxy(proxyEnvVars,
-						IntersmashConfig.mavenProxyUrl(),
-						IntersmashConfig.mavenProxyUsername(),
-						IntersmashConfig.mavenProxyPassword()));
+		Map<String, String> proxyEnvVars = configureMavenProxy(
+				IntersmashConfig.mavenMirrorUrl(),
+				IntersmashConfig.mavenMirrorId(),
+				IntersmashConfig.mavenRepoUrl(),
+				IntersmashConfig.mavenRepoId(),
+				IntersmashConfig.mavenRepoUsername(),
+				IntersmashConfig.mavenRepoPassword());
 		proxyEnvVars.forEach((name, value) -> environmentVariables.add(
 				new EnvVarBuilder().withName(name).withValue(value).build()));
 		environmentVariables.add(
