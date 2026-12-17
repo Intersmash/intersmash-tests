@@ -77,6 +77,10 @@ public class ActiveMQArtemisApplication implements ActiveMQOperatorApplication, 
 						// these size & image are set by DeploymentPlanBuilder by default, set here as an API demonstration
 						.withSize(1)
 						.withImage(IntersmashConfig.activeMQImageUrl())
+						// broker and init images must be configured as a pair: with only the broker image set, the operator
+						// uses its own (older) init image, whose generated config can be incompatible with the broker
+						// (e.g. broadcast groups, disabled by default since Artemis 2.53 - AMQ229262)
+						.withInitImage(IntersmashConfig.activeMQInitImageUrl())
 						.withRequireLogin(true)
 						.withPersistenceEnabled(false)
 						.withJournalType("nio")

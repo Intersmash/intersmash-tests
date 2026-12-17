@@ -15,6 +15,8 @@
 */
 package org.jboss.intersmash.tests.wildfly;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -23,6 +25,8 @@ import org.apache.commons.lang3.StringUtils;
  */
 public interface WildflyApplicationConfiguration {
 
+	String MAVEN_PROXY_DEFAULT_ID = "eap-qe-maven-proxy-repository";
+
 	String WILDFLY_EE_FEATURE_PACK_LOCATION = "wildfly.ee-feature-pack.location";
 	String WILDFLY_FEATURE_PACK_LOCATION = "wildfly.feature-pack.location";
 	String WILDFLY_CLOUD_FEATURE_PACK_LOCATION = "wildfly.cloud-feature-pack.location";
@@ -30,14 +34,26 @@ public interface WildflyApplicationConfiguration {
 	String WILDFLY_EE_CHANNEL_GROUPID = "wildfly.ee-channel.groupId";
 	String WILDFLY_EE_CHANNEL_ARTIFACTID = "wildfly.ee-channel.artifactId";
 	String WILDFLY_EE_CHANNEL_VERSION = "wildfly.ee-channel.version";
+	String WILDFLY_XP_CHANNEL_GROUPID = "wildfly.xp-channel.groupId";
+	String WILDFLY_XP_CHANNEL_ARTIFACTID = "wildfly.xp-channel.artifactId";
+	String WILDFLY_XP_CHANNEL_VERSION = "wildfly.xp-channel.version";
+	String WILDFLY_BOMS_EE_GROUPID = "bom.wildfly-ee.groupId";
+	String WILDFLY_BOMS_EE_ARTIFACTID = "bom.wildfly-ee.artifactId";
 	String WILDFLY_BOMS_EE_SERVER_VERSION = "bom.wildfly-ee.version";
+	String WILDFLY_BOMS_EJB_CLIENT_GROUPID = "bom.wildfly-ejb-client.groupId";
+	String WILDFLY_BOMS_EJB_CLIENT_ARTIFACTID = "bom.wildfly-ejb-client.artifactId";
+	String WILDFLY_BOMS_EJB_CLIENT_VERSION = "bom.wildfly-ejb-client.version";
+	String WILDFLY_BOMS_MICROPROFILE_GROUPID = "bom.wildfly-microprofile.groupId";
+	String WILDFLY_BOMS_MICROPROFILE_ARTIFACTID = "bom.wildfly-microprofile.artifactId";
+	String WILDFLY_BOMS_MICROPROFILE_VERSION = "bom.wildfly-microprofile.version";
 	String WILDFLY_MAVEN_PLUGIN_GROUPID = "wildfly-maven-plugin.groupId";
 	String WILDFLY_MAVEN_PLUGIN_ARTIFACTID = "wildfly-maven-plugin.artifactId";
 	String WILDFLY_MAVEN_PLUGIN_VERSION = "wildfly-maven-plugin.version";
-	String WILDFLY_KEYCLOAK_SAML_ADAPTER_FEATURE_PACK_VERSION = "wildfly.keycloak-saml-adapter-feature-pack.version";
-	String MAVEN_MIRROR_URL = "maven-mirror.url";
+	String WILDFLY_KEYCLOAK_SAML_ADAPTER_FEATURE_PACK_VERSION = "keycloak-saml-adapter-galleon-pack.version";
 	String MAVEN_RESOLVER_TRANSPORT = "maven.resolver.transport";
 	String MAVEN_WAGON_HTTP_SSL_INSECURE = "maven.wagon.http.ssl.insecure";
+	String MAVEN_INTERSMASH_APPLICATIONS_ADDITIONAL_PROFILES = "maven.intersmash-applications.additional.profiles";
+	String MAVEN_AETHER_CONNECTOR_HTTPS_SECURITY_MODE = "maven.aether.connector.https.securityMode";
 
 	default String wildflyMavenPluginGroupId() {
 		return System.getProperty(WILDFLY_MAVEN_PLUGIN_GROUPID);
@@ -79,12 +95,52 @@ public interface WildflyApplicationConfiguration {
 		return System.getProperty(WILDFLY_EE_CHANNEL_VERSION);
 	}
 
+	default String xpChannelGroupId() {
+		return System.getProperty(WILDFLY_XP_CHANNEL_GROUPID);
+	}
+
+	default String xpChannelArtifactId() {
+		return System.getProperty(WILDFLY_XP_CHANNEL_ARTIFACTID);
+	}
+
+	default String xpChannelVersion() {
+		return System.getProperty(WILDFLY_XP_CHANNEL_VERSION);
+	}
+
+	default String bomsEeGroupId() {
+		return System.getProperty(WILDFLY_BOMS_EE_GROUPID);
+	}
+
+	default String bomsEeArtifactId() {
+		return System.getProperty(WILDFLY_BOMS_EE_ARTIFACTID);
+	}
+
 	default String bomsEeServerVersion() {
 		return System.getProperty(WILDFLY_BOMS_EE_SERVER_VERSION);
 	}
 
-	default String getMavenMirrorUrl() {
-		return System.getProperty(MAVEN_MIRROR_URL);
+	default String bomsEjbClientGroupId() {
+		return System.getProperty(WILDFLY_BOMS_EJB_CLIENT_GROUPID);
+	}
+
+	default String bomsEjbClientArtifactId() {
+		return System.getProperty(WILDFLY_BOMS_EJB_CLIENT_ARTIFACTID);
+	}
+
+	default String bomsEjbClientVersion() {
+		return System.getProperty(WILDFLY_BOMS_EJB_CLIENT_VERSION);
+	}
+
+	default String bomsMicroprofileGroupId() {
+		return System.getProperty(WILDFLY_BOMS_MICROPROFILE_GROUPID);
+	}
+
+	default String bomsMicroprofileArtifactId() {
+		return System.getProperty(WILDFLY_BOMS_MICROPROFILE_ARTIFACTID);
+	}
+
+	default String bomsMicroprofileVersion() {
+		return System.getProperty(WILDFLY_BOMS_MICROPROFILE_VERSION);
 	}
 
 	default String getMavenResolverTransport() {
@@ -153,7 +209,7 @@ public interface WildflyApplicationConfiguration {
 
 	/**
 	 * This must match the property name in the pom.xml file used to set the
-	 * "wildfly.keycloak-saml-adapter-feature-pack.version" feature pack version.
+	 * "keycloak-saml-adapter-galleon-pack.version" feature pack version.
 	 *
 	 * @return property name in the pom.xml file used to set the Keycloack SAML
 	 *         Adapter feature pack version
@@ -193,6 +249,39 @@ public interface WildflyApplicationConfiguration {
 	 */
 	default String eeChannelVersionPropertyName() {
 		return WILDFLY_EE_CHANNEL_VERSION;
+	}
+
+	/**
+	 * This must match the property name in the pom.xml file used to set the JBoss
+	 * EAP XP channel GroupId.
+	 *
+	 * @return property name in the pom.xml file used to set the JBoss EAP XP
+	 *         channel artifact groupId
+	 */
+	default String xpChannelGroupIdPropertyName() {
+		return WILDFLY_XP_CHANNEL_GROUPID;
+	}
+
+	/**
+	 * This must match the property name in the pom.xml file used to set the JBoss
+	 * EAP XP channel ArtifactId.
+	 *
+	 * @return property name in the pom.xml file used to set the JBoss EAP XP
+	 *         channel artifact artifactId
+	 */
+	default String xpChannelArtifactIdPropertyName() {
+		return WILDFLY_XP_CHANNEL_ARTIFACTID;
+	}
+
+	/**
+	 * This must match the property name in the pom.xml file used to set the JBoss
+	 * EAP XP channel Version.
+	 *
+	 * @return property name in the pom.xml file used to set the JBoss EAP XP
+	 *         channel artifact version
+	 */
+	default String xpChannelVersionPropertyName() {
+		return WILDFLY_XP_CHANNEL_VERSION;
 	}
 
 	/**
@@ -239,6 +328,40 @@ public interface WildflyApplicationConfiguration {
 	}
 
 	/**
+	 * Configures env variables that trigger maven mirror and maven repo configuration during s2i; if just mirror url and
+	 * repo credentials are configured, it adds a mirror with given credentials configured through a maven repo with the same ULR;
+	 * @param mavenMirrorUrl maven mirror URL
+	 * @param mavenMirrorId maven mirror ID
+	 * @param mavenRepoUrl maven repo URL
+	 * @param mavenRepoId maven repo ID
+	 * @param mavenRepoUsername maven repo username
+	 * @param mavenRepoPassword maven repo password
+	 * @return
+	 */
+	default Map<String, String> configureMavenProxy(
+			String mavenMirrorUrl,
+			String mavenMirrorId,
+			String mavenRepoUrl,
+			String mavenRepoId,
+			String mavenRepoUsername,
+			String mavenRepoPassword) {
+		Map<String, String> environmentVariables = new LinkedHashMap<>();
+		if (!StringUtils.isBlank(mavenMirrorUrl)) {
+			environmentVariables.put("MAVEN_MIRROR_URL", mavenMirrorUrl);
+			environmentVariables.put("MAVEN_MIRROR_ID",
+					!StringUtils.isBlank(mavenMirrorId) ? mavenMirrorId : MAVEN_PROXY_DEFAULT_ID);
+		}
+		if ((!StringUtils.isBlank(mavenRepoUrl) || !StringUtils.isBlank(mavenMirrorUrl))
+				&& !StringUtils.isBlank(mavenRepoUsername) && !StringUtils.isBlank(mavenRepoPassword)) {
+			environmentVariables.put("MAVEN_REPO_URL", !StringUtils.isBlank(mavenRepoUrl) ? mavenRepoUrl : mavenMirrorUrl);
+			environmentVariables.put("MAVEN_REPO_ID", mavenRepoId != null ? mavenRepoId : MAVEN_PROXY_DEFAULT_ID);
+			environmentVariables.put("MAVEN_REPO_USERNAME", mavenRepoUsername);
+			environmentVariables.put("MAVEN_REPO_PASSWORD", mavenRepoPassword);
+		}
+		return environmentVariables;
+	}
+
+	/**
 	 * Build a string that will be used to set the {@code MAVEN_ARGS_APPEND}
 	 * environment variable of a s2i build configuration. This way all relevant
 	 * system properties and profiles which should be used to build a WildFly/JBoss
@@ -277,6 +400,15 @@ public interface WildflyApplicationConfiguration {
 				+ ((StringUtils.isBlank(this.eeChannelVersion())
 						? ""
 						: (" -D" + this.eeChannelVersionPropertyName() + "=" + this.eeChannelVersion())))
+				+ ((StringUtils.isBlank(this.xpChannelGroupId())
+						? ""
+						: (" -D" + this.xpChannelGroupIdPropertyName() + "=" + this.xpChannelGroupId())))
+				+ ((StringUtils.isBlank(this.xpChannelArtifactId())
+						? ""
+						: (" -D" + this.xpChannelArtifactIdPropertyName() + "=" + this.xpChannelArtifactId())))
+				+ ((StringUtils.isBlank(this.xpChannelVersion())
+						? ""
+						: (" -D" + this.xpChannelVersionPropertyName() + "=" + this.xpChannelVersion())))
 				+ ((StringUtils.isBlank(this.wildflyMavenPluginGroupId())
 						? ""
 						: (" -D" + this.wildflyMavenPluginGroupIdPropertyName() + "="
@@ -289,9 +421,33 @@ public interface WildflyApplicationConfiguration {
 						? ""
 						: (" -D" + this.wildflyMavenPluginVersionPropertyName() + "="
 								+ this.wildflyMavenPluginVersion())))
+				+ ((StringUtils.isBlank(this.bomsEeGroupId())
+						? ""
+						: (" -D" + WILDFLY_BOMS_EE_GROUPID + "=" + this.bomsEeGroupId())))
+				+ ((StringUtils.isBlank(this.bomsEeArtifactId())
+						? ""
+						: (" -D" + WILDFLY_BOMS_EE_ARTIFACTID + "=" + this.bomsEeArtifactId())))
 				+ ((StringUtils.isBlank(this.bomsEeServerVersion())
 						? ""
-						: (" -D" + this.bomsEeServerVersionPropertyName() + "=" + this.bomsEeServerVersion()))));
+						: (" -D" + this.bomsEeServerVersionPropertyName() + "=" + this.bomsEeServerVersion())))
+				+ ((StringUtils.isBlank(this.bomsEjbClientGroupId())
+						? ""
+						: (" -D" + WILDFLY_BOMS_EJB_CLIENT_GROUPID + "=" + this.bomsEjbClientGroupId())))
+				+ ((StringUtils.isBlank(this.bomsEjbClientArtifactId())
+						? ""
+						: (" -D" + WILDFLY_BOMS_EJB_CLIENT_ARTIFACTID + "=" + this.bomsEjbClientArtifactId())))
+				+ ((StringUtils.isBlank(this.bomsEjbClientVersion())
+						? ""
+						: (" -D" + WILDFLY_BOMS_EJB_CLIENT_VERSION + "=" + this.bomsEjbClientVersion())))
+				+ ((StringUtils.isBlank(this.bomsMicroprofileGroupId())
+						? ""
+						: (" -D" + WILDFLY_BOMS_MICROPROFILE_GROUPID + "=" + this.bomsMicroprofileGroupId())))
+				+ ((StringUtils.isBlank(this.bomsMicroprofileArtifactId())
+						? ""
+						: (" -D" + WILDFLY_BOMS_MICROPROFILE_ARTIFACTID + "=" + this.bomsMicroprofileArtifactId())))
+				+ ((StringUtils.isBlank(this.bomsMicroprofileVersion())
+						? ""
+						: (" -D" + WILDFLY_BOMS_MICROPROFILE_VERSION + "=" + this.bomsMicroprofileVersion()))));
 		// let's forward the distribution for building the application.
 		result = result.concat(" " + getWildflyApplicationTargetDistributionProfile());
 		// wagon related properties
@@ -303,6 +459,23 @@ public interface WildflyApplicationConfiguration {
 		result = result.concat(StringUtils.isBlank(mavenWagonHttpSslInsecure)
 				? ""
 				: String.format(" -D%s=%s", MAVEN_WAGON_HTTP_SSL_INSECURE, mavenWagonHttpSslInsecure));
+		// additional maven profiles, as a comma separated list of profile names
+		final String additionalProfiles = System.getProperty(MAVEN_INTERSMASH_APPLICATIONS_ADDITIONAL_PROFILES);
+		if (StringUtils.isNotBlank(additionalProfiles)) {
+			for (String profile : additionalProfiles.split(",")) {
+				if (StringUtils.isNotBlank(profile)) {
+					result = result.concat(" -P" + profile.trim());
+				}
+			}
+		}
+		// prevents the s2i maven build from failing with certificate_unknown in case a custom maven proxy is configured
+		final String aetherConnectorHttpsSecurityMode = System
+				.getProperty(MAVEN_AETHER_CONNECTOR_HTTPS_SECURITY_MODE);
+		if (StringUtils.isNotBlank(aetherConnectorHttpsSecurityMode)) {
+			result = result
+					.concat(" -Daether.connector.https.securityMode=")
+					.concat(aetherConnectorHttpsSecurityMode);
+		}
 		return result;
 	}
 
