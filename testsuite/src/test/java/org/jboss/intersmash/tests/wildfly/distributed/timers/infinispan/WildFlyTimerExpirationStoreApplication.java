@@ -92,6 +92,14 @@ public class WildFlyTimerExpirationStoreApplication
 						.withValue(OpenShifts.master().getNamespace())
 						.build());
 
+		// EJB Client credentials used by timer-expiration-store to access distributed-timers-infinispan
+		environmentVariables.add(new EnvVarBuilder()
+				.withName("TIMER_EXPIRATION_SECURITY_PRINCIPAL")
+				.withValue(WildFlyDistributedTimersApplication.TIMER_EXPIRATION_SECURITY_PRINCIPAL).build());
+		environmentVariables.add(new EnvVarBuilder()
+				.withName("TIMER_EXPIRATION_SECURITY_CREDENTIALS")
+				.withValue(WildFlyDistributedTimersApplication.TIMER_EXPIRATION_SECURITY_CREDENTIALS).build());
+
 		// More env vars
 		// TODO: this appears in many application descriptors that implement WildflyImageOpenShiftApplication and
 		//  WildflyApplicationConfiguration, therefore it might be refactored into a unique interface method

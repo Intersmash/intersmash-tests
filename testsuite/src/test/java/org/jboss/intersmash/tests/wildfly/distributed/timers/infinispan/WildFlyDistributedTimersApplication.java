@@ -42,6 +42,8 @@ public class WildFlyDistributedTimersApplication
 	public static final String NAME = "distributed-ejb-timers";
 	private static final String TRUSTSTORE_FOLDER = "/etc/secrets";
 	private static final String TRUSTSTORE_FILE_NAME = "truststore.jks";
+	protected static final String TIMER_EXPIRATION_SECURITY_PRINCIPAL = "user1";
+	protected static final String TIMER_EXPIRATION_SECURITY_CREDENTIALS = "password123";
 	private final BuildInput buildInput;
 	final String applicationDir = "wildfly/distributed-timers-infinispan";
 	private final List<EnvVar> environmentVariables = new ArrayList<>();
@@ -103,6 +105,14 @@ public class WildFlyDistributedTimersApplication
 		environmentVariables.add(new EnvVarBuilder()
 				.withName("TIMER_EXPIRATION_API_BASE_URL")
 				.withValue("http://timer-expiration-store:8080").build());
+
+		// EJB Client credentials used by timer-expiration-store to access distributed-timers-infinispan
+		environmentVariables.add(new EnvVarBuilder()
+				.withName("TIMER_EXPIRATION_SECURITY_PRINCIPAL")
+				.withValue(TIMER_EXPIRATION_SECURITY_PRINCIPAL).build());
+		environmentVariables.add(new EnvVarBuilder()
+				.withName("TIMER_EXPIRATION_SECURITY_CREDENTIALS")
+				.withValue(TIMER_EXPIRATION_SECURITY_CREDENTIALS).build());
 
 		// More env vars
 		// TODO: this appears in many application descriptors that implement WildflyImageOpenShiftApplication and
