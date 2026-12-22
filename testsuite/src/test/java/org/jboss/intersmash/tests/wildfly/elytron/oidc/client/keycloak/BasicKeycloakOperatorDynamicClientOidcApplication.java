@@ -36,6 +36,8 @@ import org.keycloak.k8s.v2beta1.KeycloakRealmImport;
 import org.keycloak.k8s.v2beta1.KeycloakRealmImportBuilder;
 import org.keycloak.k8s.v2beta1.keycloakrealmimportspec.RealmBuilder;
 import org.keycloak.k8s.v2beta1.keycloakrealmimportspec.realm.Clients;
+import org.keycloak.k8s.v2beta1.keycloakrealmimportspec.realm.Components;
+import org.keycloak.k8s.v2beta1.keycloakrealmimportspec.realm.ComponentsBuilder;
 import org.keycloak.k8s.v2beta1.keycloakrealmimportspec.realm.RequiredActionsBuilder;
 import org.keycloak.k8s.v2beta1.keycloakrealmimportspec.realm.Users;
 import org.keycloak.k8s.v2beta1.keycloakrealmimportspec.realm.UsersBuilder;
@@ -194,9 +196,147 @@ public class BasicKeycloakOperatorDynamicClientOidcApplication implements Keyclo
 										getUsers())
 								.withClients(
 										getClients())
+								.withComponents(Map.of(CLIENT_REGISTRATION_POLICY_TYPE, getClientRegistrationPolicies()))
 								.build())
 						.endSpec()
 						.build());
+	}
+
+	/** Component type of the Keycloak client registration policies. */
+	private static final String CLIENT_REGISTRATION_POLICY_TYPE = "org.keycloak.services.clientregistration.policy.ClientRegistrationPolicy";
+
+	/** Protocol mapper types allowed by default by the Keycloak client registration policies. */
+	private static final List<String> DEFAULT_ALLOWED_PROTOCOL_MAPPER_TYPES = List.of(
+			"oidc-full-name-mapper", "oidc-sha256-pairwise-sub-mapper", "oidc-address-mapper",
+			"saml-user-property-mapper", "oidc-usermodel-property-mapper", "saml-role-list-mapper",
+			"saml-user-attribute-mapper", "oidc-usermodel-attribute-mapper");
+
+	/**
+	 * Defines the client registration policies of the realm.
+	 *
+	 * <h2>How the OIDC client is registered</h2>
+	 * <p>
+	 * No OIDC client is pre-configured in this realm (see {@link #getClients()}): the WildFly/JBoss EAP image
+	 * registers it at startup when {@code OIDC_PROVIDER_URL}, {@code OIDC_USER_NAME} and {@code OIDC_USER_PASSWORD}
+	 * are set. The {@code oidc-keycloak-hooks.sh} launch script in wildfly-cekit-modules first gets an access token
+	 * for {@link #OIDC_USER_NAME} via the {@code admin-cli} client (password grant). It then {@code POST}s a client
+	 * representation (redirect URIs, client id, secret) to {@code <realm>/clients-registrations/default} with
+	 * {@code Authorization: Bearer <token>}. That makes the request <i>authenticated</i> for Keycloak, so the
+	 * realm's <i>authenticated</i> client registration policies apply. The script doesn't set
+	 * {@code fullScopeAllowed}, so the client gets the Keycloak default ({@code true}). The deployment's
+	 * {@code web.xml} security constraints rely on the realm roles (e.g. {@code user}) carried in the access token,
+	 * and a client gets realm roles into its tokens only through full scope (or explicit scope mappings, which the
+	 * script doesn't create).
+	 * </p>
+	 *
+	 * <h2>What changed in Keycloak</h2>
+	 * <p>
+	 * The fix for <b>CVE-2026-109081</b> ("Restrict defaultRoles and full scope via client registration policies")
+	 * changed the default client registration policies:
+	 * </p>
+	 * <ul>
+	 * <li>the existing <i>Full Scope Disabled</i> policy (provider id {@code scope}), until then applied only to
+	 * <i>anonymous</i> registrations, is now added to the <i>authenticated</i> policies as well. Its
+	 * {@code afterRegister} unconditionally calls {@code clientModel.setFullScopeAllowed(false)}, and updates trying
+	 * to re-enable full scope are rejected with {@code 403};</li>
+	 * <li>a new <i>Default Roles Disabled</i> policy (provider id {@code default-roles}) rejects registration requests
+	 * that use the deprecated {@code defaultRoles} field.</li>
+	 * </ul>
+	 * <p>
+	 * Upstream Keycloak <b>26.6.8</b> (backport, migrator {@code MigrateTo26_6_8}) and <b>26.8.2</b>
+	 * ({@code MigrateTo26_8_2}) ship the change, and it is part of <b>27.0.0</b>. RHBK 26.6 images built on top of
+	 * those sources (e.g. {@code rhbk/keycloak-rhel9:26.6-28}) include it too. Keycloak 26.4.x, 26.5.x, 26.6.0-26.6.7,
+	 * 26.7.x and 26.8.0-26.8.1 are <i>not</i> affected. The migrator also adds the new policies to realms that already
+	 * exist when the server is upgraded.
+	 * </p>
+	 * <p>
+	 * As a result, the client the WildFly image registers gets {@code fullScopeAllowed=false}, the access token
+	 * carries no realm roles, and every user, including {@link #USER_NAME_WITH_CORRECT_ROLE}, gets
+	 * {@code 403 Forbidden} on the secured content.
+	 * </p>
+	 *
+	 * <h2>Workaround applied here</h2>
+	 * <p>
+	 * {@code DefaultClientRegistrationPolicies.addDefaultPolicies(realm)} creates the default policies only when the
+	 * realm has <i>no</i> component of type {@value #CLIENT_REGISTRATION_POLICY_TYPE}. Hence this method defines the
+	 * same policies Keycloak 26.6.8+ would create by default, <b>minus</b> <i>Full Scope Disabled</i> for the
+	 * <i>authenticated</i> sub-type. This is the remedy the Keycloak upgrade notes document: "Realm administrators who
+	 * intentionally want Dynamic Client Registration to manage these settings can remove the corresponding
+	 * policies". <i>Full Scope Disabled</i> stays in place for anonymous registrations.
+	 * </p>
+	 * <p>
+	 * The realm import doesn't re-add the removed policy: {@code RealmManager.importRealm} runs realm migrators (and
+	 * so {@code MigrateTo26_6_8.migrateRealm}, which adds missing policies) only when the imported representation
+	 * sets {@code keycloakVersion}. <b>Don't</b> set {@code keycloakVersion} on this realm, or the workaround is undone.
+	 * </p>
+	 * <p>
+	 * <b>Compatibility:</b> the <i>Default Roles Disabled</i> ({@code default-roles}) provider exists only in the
+	 * Keycloak versions listed above. On older servers (e.g. 26.4.x) the client registration service fails with
+	 * {@code Policy of type 'default-roles' not found}, so this realm definition requires a Keycloak version that
+	 * includes the CVE-2026-109081 fix. In Keycloak 27.0.0, {@code default-roles} and {@code allowed-protocol-mappers}
+	 * are retired (keycloak/keycloak#55463) and skipped during realm import, so they are harmless there.
+	 * </p>
+	 *
+	 * <h2>Is this a bug?</h2>
+	 * <ul>
+	 * <li><b>Keycloak:</b> no. The change is an intentional security hardening, documented as a <i>breaking change</i>
+	 * in the upgrade notes. Letting an authenticated DCR caller (who may hold only {@code create-client}) register a
+	 * full-scope client lets that client mint tokens carrying any realm role of its users.</li>
+	 * <li><b>WildFly/JBoss EAP:</b> not a bug in the strict sense, since the script still registers the client
+	 * correctly. However, the image's OIDC auto-registration feature now produces clients whose tokens carry no
+	 * realm roles, so role-based security silently stops working against patched Keycloak versions. That is worth
+	 * documenting (or handling, e.g. by adding explicit role scope mappings through the Admin REST API) in
+	 * wildfly-cekit-modules.</li>
+	 * </ul>
+	 *
+	 * @see <a href="https://github.com/keycloak/keycloak/commit/8aabe42cb990">keycloak/keycloak 8aabe42 - Restrict
+	 *      defaultRoles and full scope via client registration policies (#54887, CVE-2026-109081, main)</a>
+	 * @see <a href="https://github.com/keycloak/keycloak/commit/b3525f710e4f">keycloak/keycloak b3525f7 - 26.6.8
+	 *      backport of the above</a>
+	 * @see <a href="https://github.com/keycloak/keycloak/issues/54702">keycloak/keycloak#54702</a>
+	 * @see <a href="https://github.com/keycloak/keycloak/issues/55463">keycloak/keycloak#55463 - retired
+	 *      client registration policies (27.0.0)</a>
+	 * @see <a href="https://www.keycloak.org/securing-apps/client-registration">Keycloak - Client registration
+	 *      service, client registration policies</a>
+	 * @see <a href=
+	 *      "https://github.com/wildfly/wildfly-cekit-modules/blob/main/jboss/container/wildfly/launch/oidc/added/oidc-keycloak-hooks.sh">
+	 *      wildfly-cekit-modules - oidc-keycloak-hooks.sh</a>
+	 *
+	 * @return client registration policies for the Keycloak realm
+	 */
+	private static List<Components> getClientRegistrationPolicies() {
+		final String anonymous = "anonymous";
+		final String authenticated = "authenticated";
+		List<Components> policies = new ArrayList<>();
+		// anonymous only
+		policies.add(clientRegistrationPolicy("Trusted Hosts", "trusted-hosts", anonymous,
+				Map.of("host-sending-registration-request-must-match", List.of("true"),
+						"client-uris-must-match", List.of("true"))));
+		policies.add(clientRegistrationPolicy("Consent Required", "consent-required", anonymous, Map.of()));
+		policies.add(clientRegistrationPolicy("Full Scope Disabled", "scope", anonymous, Map.of()));
+		policies.add(clientRegistrationPolicy("Max Clients Limit", "max-clients", anonymous,
+				Map.of("max-clients", List.of("200"))));
+		// both anonymous and authenticated
+		for (String subType : List.of(anonymous, authenticated)) {
+			policies.add(clientRegistrationPolicy("Default Roles Disabled", "default-roles", subType, Map.of()));
+			policies.add(clientRegistrationPolicy("Allowed Protocol Mapper Types", "allowed-protocol-mappers", subType,
+					Map.of("allowed-protocol-mapper-types", DEFAULT_ALLOWED_PROTOCOL_MAPPER_TYPES)));
+			policies.add(clientRegistrationPolicy("Allowed Client Scopes", "allowed-client-templates", subType,
+					Map.of("allow-default-scopes", List.of("true"))));
+			policies.add(clientRegistrationPolicy("Allowed Registration Web Origins", "registration-web-origins", subType,
+					Map.of()));
+		}
+		return policies;
+	}
+
+	private static Components clientRegistrationPolicy(String name, String providerId, String subType,
+			Map<String, List<String>> config) {
+		return new ComponentsBuilder()
+				.withName(name)
+				.withProviderId(providerId)
+				.withSubType(subType)
+				.withConfig(config)
+				.build();
 	}
 
 	/**

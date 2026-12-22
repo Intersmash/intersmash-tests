@@ -35,7 +35,7 @@ import org.jboss.intersmash.tests.wildfly.WildflyApplicationConfiguration;
 import org.jboss.intersmash.tests.wildfly.util.WildFlyHelmChartsConfiguration;
 
 /**
- * WildFly image based OpenShift application descriptor that uses the <a href="https://github.com/Intersmash/intersmash-applications/blob/main/wildfly/elytron-oidc-client-keycloak">elytron-oidc-client-keycloak</a>
+ * WildFly image based OpenShift application descriptor that uses the <a href="https://github.com/Intersmash/intersmash-applications/blob/main/wildfly/elytron-oidc-client-keycloak-bootable-jar">elytron-oidc-client-keycloak-bootable-jar</a>
  * deployment.
  *
  *  You can configure the elytron-oidc-client layer in three different ways:
