@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
-import org.assertj.core.util.Strings;
 import org.jboss.intersmash.IntersmashConfig;
 import org.jboss.intersmash.application.input.BuildInput;
 import org.jboss.intersmash.application.input.BuildInputBuilder;
@@ -154,19 +153,29 @@ public class WildflyWithKeycloakSamlAdapterEjbApplication
 				.build();
 
 		environmentVariables.add(
+				new EnvVarBuilder().withName("MAVEN_CLEAR_REPO")
+						.withValue("true")
+						.build());
+		environmentVariables.add(
+				new EnvVarBuilder().withName("S2I_ENABLE_INCREMENTAL_BUILDS")
+						.withValue("false")
+						.build());
+
+		environmentVariables.add(
 				new EnvVarBuilder().withName("MAVEN_S2I_ARTIFACT_DIRS")
 						.withValue(applicationDir + "/target")
 						.build());
 		String mavenAdditionalArgs = generateAdditionalMavenArgs()
 				.concat(" -pl " + applicationDir + " -am");
-		final String mavenMirrorUrl = this.getMavenMirrorUrl();
-		if (!Strings.isNullOrEmpty(mavenMirrorUrl)) {
-			environmentVariables.add(
-					new EnvVarBuilder().withName("MAVEN_MIRROR_URL")
-							.withValue(mavenMirrorUrl)
-							.build());
-			mavenAdditionalArgs = mavenAdditionalArgs.concat(" -Dinsecure.repositories=WARN");
-		}
+		Map<String, String> proxyEnvVars = configureMavenProxy(
+				IntersmashConfig.mavenMirrorUrl(),
+				IntersmashConfig.mavenMirrorId(),
+				IntersmashConfig.mavenRepoUrl(),
+				IntersmashConfig.mavenRepoId(),
+				IntersmashConfig.mavenRepoUsername(),
+				IntersmashConfig.mavenRepoPassword());
+		proxyEnvVars.forEach((name, value) -> environmentVariables.add(
+				new EnvVarBuilder().withName(name).withValue(value).build()));
 		environmentVariables.add(
 				new EnvVarBuilder().withName("MAVEN_ARGS_APPEND")
 						.withValue(mavenAdditionalArgs)

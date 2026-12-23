@@ -164,7 +164,14 @@ public class ActiveMQArtemisAmqpApplication implements ActiveMQOperatorApplicati
 		return OpenShifts.master().generateHostname(String.format("%s-%s-0-svc-rte", NAME, ACCEPTOR_NAME));
 	}
 
+	/**
+	 * Returns a wildcard SAN matching the routes domain, derived from the actual route hostname
+	 * (e.g. {@code *.apps-crc.testing} on CRC, {@code *.apps.<cluster-domain>} on regular clusters),
+	 * rather than guessing it from the API server URL.
+	 *
+	 * @return wildcard SAN for the cluster routes domain
+	 */
 	public static String getWildcardSAN() {
-		return String.format("*.apps.%s", OpenShifts.master().getOpenshiftUrl().getHost().replaceFirst("^api\\.", ""));
+		return getRoute().replaceFirst("^[^.]+", "*");
 	}
 }

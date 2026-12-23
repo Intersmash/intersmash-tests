@@ -15,7 +15,6 @@
 */
 package org.jboss.intersmash.tests.wildfly.distributed.timers.infinispan;
 
-import com.google.common.base.Strings;
 import cz.xtf.builder.builders.SecretBuilder;
 import cz.xtf.core.openshift.OpenShifts;
 import io.fabric8.kubernetes.api.model.EnvVar;
@@ -25,6 +24,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import org.jboss.intersmash.IntersmashConfig;
 import org.jboss.intersmash.application.input.BuildInput;
 import org.jboss.intersmash.application.input.BuildInputBuilder;
@@ -42,6 +42,8 @@ public class WildFlyDistributedTimersApplication
 	public static final String NAME = "distributed-ejb-timers";
 	private static final String TRUSTSTORE_FOLDER = "/etc/secrets";
 	private static final String TRUSTSTORE_FILE_NAME = "truststore.jks";
+	protected static final String TIMER_EXPIRATION_SECURITY_PRINCIPAL = "user1";
+	protected static final String TIMER_EXPIRATION_SECURITY_CREDENTIALS = "password123";
 	private final BuildInput buildInput;
 	final String applicationDir = "wildfly/distributed-timers-infinispan";
 	private final List<EnvVar> environmentVariables = new ArrayList<>();
@@ -104,6 +106,14 @@ public class WildFlyDistributedTimersApplication
 				.withName("TIMER_EXPIRATION_API_BASE_URL")
 				.withValue("http://timer-expiration-store:8080").build());
 
+		// EJB Client credentials used by timer-expiration-store to access distributed-timers-infinispan
+		environmentVariables.add(new EnvVarBuilder()
+				.withName("TIMER_EXPIRATION_SECURITY_PRINCIPAL")
+				.withValue(TIMER_EXPIRATION_SECURITY_PRINCIPAL).build());
+		environmentVariables.add(new EnvVarBuilder()
+				.withName("TIMER_EXPIRATION_SECURITY_CREDENTIALS")
+				.withValue(TIMER_EXPIRATION_SECURITY_CREDENTIALS).build());
+
 		// More env vars
 		// TODO: this appears in many application descriptors that implement WildflyImageOpenShiftApplication and
 		//  WildflyApplicationConfiguration, therefore it might be refactored into a unique interface method
@@ -115,14 +125,15 @@ public class WildFlyDistributedTimersApplication
 		String mavenAdditionalArgs = generateAdditionalMavenArgs()
 				.concat(" -pl " + applicationDir + " -am");
 
-		final String mavenMirrorUrl = this.getMavenMirrorUrl();
-		if (!Strings.isNullOrEmpty(mavenMirrorUrl)) {
-			environmentVariables.add(
-					new EnvVarBuilder().withName("MAVEN_MIRROR_URL")
-							.withValue(mavenMirrorUrl)
-							.build());
-			mavenAdditionalArgs = mavenAdditionalArgs.concat(" -Dinsecure.repositories=WARN");
-		}
+		Map<String, String> proxyEnvVars = configureMavenProxy(
+				IntersmashConfig.mavenMirrorUrl(),
+				IntersmashConfig.mavenMirrorId(),
+				IntersmashConfig.mavenRepoUrl(),
+				IntersmashConfig.mavenRepoId(),
+				IntersmashConfig.mavenRepoUsername(),
+				IntersmashConfig.mavenRepoPassword());
+		proxyEnvVars.forEach((name, value) -> environmentVariables.add(
+				new EnvVarBuilder().withName(name).withValue(value).build()));
 
 		environmentVariables.add(
 				new EnvVarBuilder().withName("MAVEN_ARGS_APPEND")

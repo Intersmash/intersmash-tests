@@ -42,6 +42,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junitpioneer.jupiter.ExpectedToFail;
 
 /**
  * Integration tests for WildFly/JBoss EAP with Keycloak SAML Adapter.
@@ -136,6 +137,7 @@ public class WildFlyKeycloakSamlAdapterIT {
 	 */
 	@Test
 	@Order(3)
+	@ExpectedToFail("https://github.com/wildfly/wildfly-cekit-modules/issues/440")
 	public void testAccessOk() throws IOException {
 		assumeTrue(samlClientCreated && wildflyApplicationIsRunning);
 
@@ -178,6 +180,7 @@ public class WildFlyKeycloakSamlAdapterIT {
 	 */
 	@Test
 	@Order(4)
+	@ExpectedToFail("https://github.com/wildfly/wildfly-cekit-modules/issues/440")
 	public void testForbidden() throws IOException {
 		assumeTrue(samlClientCreated && wildflyApplicationIsRunning);
 

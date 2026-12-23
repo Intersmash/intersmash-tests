@@ -35,7 +35,7 @@ import org.jboss.intersmash.tests.wildfly.WildflyApplicationConfiguration;
 import org.jboss.intersmash.tests.wildfly.util.WildFlyHelmChartsConfiguration;
 
 /**
- * WildFly image based OpenShift application descriptor that uses the <a href="https://github.com/Intersmash/intersmash-applications/blob/main/wildfly/elytron-oidc-client-keycloak">elytron-oidc-client-keycloak</a>
+ * WildFly image based OpenShift application descriptor that uses the <a href="https://github.com/Intersmash/intersmash-applications/blob/main/wildfly/elytron-oidc-client-keycloak-bootable-jar">elytron-oidc-client-keycloak-bootable-jar</a>
  * deployment.
  *
  *  You can configure the elytron-oidc-client layer in three different ways:
@@ -138,12 +138,13 @@ public class WildflyBootableJarWithElytronOidcClientApplication
 		//  BUILD
 		// =======================================
 
-		Map<String, String> buildEnvironmentVariables = new HashMap<>();
-		final String mavenMirrorUrl = this.getMavenMirrorUrl();
-		if (!Strings.isNullOrEmpty(mavenMirrorUrl)) {
-			buildEnvironmentVariables.put("MAVEN_MIRROR_URL", mavenMirrorUrl);
-			mavenAdditionalArgs = mavenAdditionalArgs.concat(" -Dinsecure.repositories=WARN");
-		}
+		Map<String, String> buildEnvironmentVariables = configureMavenProxy(
+				IntersmashConfig.mavenMirrorUrl(),
+				IntersmashConfig.mavenMirrorId(),
+				IntersmashConfig.mavenRepoUrl(),
+				IntersmashConfig.mavenRepoId(),
+				IntersmashConfig.mavenRepoUsername(),
+				IntersmashConfig.mavenRepoPassword());
 
 		buildEnvironmentVariables.put("SCRIPT_DEBUG",
 				IntersmashConfig.scriptDebug() != null ? IntersmashConfig.scriptDebug() : "false");

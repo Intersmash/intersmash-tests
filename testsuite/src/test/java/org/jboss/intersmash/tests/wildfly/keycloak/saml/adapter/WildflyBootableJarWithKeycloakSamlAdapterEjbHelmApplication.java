@@ -137,12 +137,16 @@ public class WildflyBootableJarWithKeycloakSamlAdapterEjbHelmApplication
 		//  BUILD
 		// =======================================
 
-		Map<String, String> buildEnvironmentVariables = new HashMap<>();
-		final String mavenMirrorUrl = this.getMavenMirrorUrl();
-		if (!Strings.isNullOrEmpty(mavenMirrorUrl)) {
-			buildEnvironmentVariables.put("MAVEN_MIRROR_URL", mavenMirrorUrl);
-			mavenAdditionalArgs = mavenAdditionalArgs.concat(" -Dinsecure.repositories=WARN");
-		}
+		Map<String, String> buildEnvironmentVariables = configureMavenProxy(
+				IntersmashConfig.mavenMirrorUrl(),
+				IntersmashConfig.mavenMirrorId(),
+				IntersmashConfig.mavenRepoUrl(),
+				IntersmashConfig.mavenRepoId(),
+				IntersmashConfig.mavenRepoUsername(),
+				IntersmashConfig.mavenRepoPassword());
+
+		buildEnvironmentVariables.put("MAVEN_CLEAR_REPO", "true");
+		buildEnvironmentVariables.put("S2I_ENABLE_INCREMENTAL_BUILDS", "false");
 
 		buildEnvironmentVariables.put("SCRIPT_DEBUG",
 				IntersmashConfig.scriptDebug() != null ? IntersmashConfig.scriptDebug() : "false");

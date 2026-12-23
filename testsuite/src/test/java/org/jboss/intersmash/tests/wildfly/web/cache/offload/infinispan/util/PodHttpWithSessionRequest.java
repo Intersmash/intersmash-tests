@@ -17,10 +17,10 @@ package org.jboss.intersmash.tests.wildfly.web.cache.offload.infinispan.util;
 
 import cz.xtf.core.openshift.OpenShifts;
 import io.fabric8.kubernetes.api.model.Pod;
+import jakarta.ws.rs.core.MediaType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import javax.ws.rs.core.MediaType;
 
 /**
  * Represents an HTTP request originating by a specific {@link Pod} and with a given session {@code JSESSIONID}.
